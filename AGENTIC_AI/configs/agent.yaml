@@ -1,0 +1,21 @@
+# LFM3 agent configuration. Environment variables override these values:
+#   PCOS_LLM_BACKEND, PCOS_LLM_MODEL, PCOS_LLM_HOST, PCOS_LLM_BASE_URL, PCOS_LLM_ADAPTER
+llm:
+  # ollama | openai | transformers
+  backend: ollama
+  # Base model pulled straight from Hugging Face's GGUF repo via Ollama.
+  # After fine-tuning, build the Modelfile in AGENTIC_AI/finetune and set this to: pcos-lfm3
+  model: hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M
+  host: http://127.0.0.1:11434
+  # For backend=openai (llama.cpp `llama-server --jinja`, LM Studio, vLLM):
+  base_url: http://127.0.0.1:8080/v1
+  # For backend=transformers: model can be "LiquidAI/LFM3-1.7B" or a local merged folder;
+  # adapter can point at a LoRA output folder from finetune/train_lora.py.
+  adapter: null
+  temperature: 0.2
+
+max_tool_steps: 4
+# When the LLM server is unreachable, answer with the deterministic offline responder
+# (same tools, same templates) instead of failing.
+offline_fallback: true
+history_turns: 6

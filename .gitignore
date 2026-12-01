@@ -18,13 +18,13 @@ credentials/
 GENAI/data/raw/
 GENAI/data/processed/
 GENAI/data/synthetic/
-DEEP_LEARNING/data/real/
-DEEP_LEARNING/data/processed/
-DEEP_LEARNING/data/synthetic/
+DLNN/data/real/
+DLNN/data/processed/
+DLNN/data/synthetic/
 
 # Trained models, fitted transformers, and serialized synthesizers
 GENAI/models/
-DEEP_LEARNING/models/
+DLNN/models/
 *.pt
 *.pth
 *.joblib
@@ -32,9 +32,15 @@ DEEP_LEARNING/models/
 *.pickle
 *.npy
 
+# Agent fine-tuning data (derived from patient records) and LLM weights
+AGENTIC_AI/finetune/data/
+AGENTIC_AI/finetune/outputs/
+*.gguf
+*.safetensors
+
 # Generated evaluation, explainability, and operational reports
 GENAI/reports/
-DEEP_LEARNING/reports/
+DLNN/reports/
 MLOPS/reports/
 
 # Generated MLOPS state and operational logs
@@ -49,3 +55,10 @@ MLOPS/logs/
 Thumbs.db
 .vscode/
 .idea/
+
+# Demo appointment bookings (contain names and contact details)
+WEBSITE/backend/data/
+
+# Frontend dependencies and build output
+WEBSITE/frontend/node_modules/
+WEBSITE/frontend/dist/

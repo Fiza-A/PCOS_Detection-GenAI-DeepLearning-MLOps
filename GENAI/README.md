@@ -24,6 +24,6 @@ From the project root with the pinned environment installed:
 - `models/shared/pcos_metadata.json`, model files in `models/{ctgan,tvae}/`
 - synthetic samples and run metadata in `data/synthetic/{ctgan,tvae}/`
 - validation and evaluation reports in `reports/{data_validation,ctgan,tvae,comparison,quality_gate}/`
-- experiment narrative: `../docs/phase_2/PHASE_2_GENAI.md`
+- experiment narrative: `docs/phase_2_generators/PHASE_2_GENAI.md`
 
 Quality metrics are descriptive and do not establish clinical validity, privacy, anonymity, or downstream utility. With no justified acceptance thresholds in project sources, a technically valid generator remains `REVIEW_REQUIRED` rather than automatically approved.

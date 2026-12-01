@@ -1,0 +1,8 @@
+# LoRA fine-tuning of LiquidAI/LFM3-1.7B (single GPU, e.g. Colab T4/L4/A100).
+# Verified: LFM3's chat template renders this project's tool-calling data with transformers 5.24.
+transformers>=5.24
+accelerate>=1.0
+peft>=0.17
+trl>=0.24
+datasets>=3.0
+jinja2>=3.1

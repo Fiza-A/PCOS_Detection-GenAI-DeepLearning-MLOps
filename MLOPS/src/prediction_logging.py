@@ -8,7 +8,7 @@ from typing import Any
 from common import ROOT, sha256_file, utc_now
 
 PREDICTION_LOG = ROOT / "MLOPS" / "logs" / "predictions" / "predictions.jsonl"
-CHECKPOINT = ROOT / "DEEP_LEARNING" / "models" / "dl_baseline_best.pt"
+CHECKPOINT = ROOT / "DLNN" / "models" / "dl_baseline_best.pt"
 
 
 def current_model_version() -> str | None:

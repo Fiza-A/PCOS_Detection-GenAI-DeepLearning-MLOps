@@ -1,0 +1,6 @@
+# Runtime for the agent + web app (CPU is fine). The DL stack comes from the root requirements.txt.
+fastapi>=0.115
+uvicorn>=0.30
+PyYAML>=6.0
+# The LLM runs in Ollama (recommended) or any OpenAI-compatible server - no Python deps needed.
+# For backend=transformers (in-process LFM3), also install requirements-finetune.txt.

@@ -24,7 +24,7 @@ from registry import register_if_eligible  # noqa: E402
 class MLOpsPhase2Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.metrics = json.loads((ROOT / "DEEP_LEARNING" / "reports" / "test_evaluation.json").read_text(encoding="utf-8"))["metrics"]
+        cls.metrics = json.loads((ROOT / "DLNN" / "reports" / "test_evaluation.json").read_text(encoding="utf-8"))["metrics"]
         cls.model_metadata = {
             "model_name": "test candidate",
             "training_run_id": "test-run",

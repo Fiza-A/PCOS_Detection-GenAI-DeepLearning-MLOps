@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+
+  --color-brand-50: #f5f1ff;
+  --color-brand-100: #ece4ff;
+  --color-brand-200: #d9cbff;
+  --color-brand-300: #bda3ff;
+  --color-brand-400: #9d70fb;
+  --color-brand-500: #8549f2;
+  --color-brand-600: #7c3aed;
+  --color-brand-700: #6526cc;
+  --color-brand-800: #5321a6;
+  --color-brand-900: #451e86;
+
+  /* Diverging chart poles (validated pair): raises vs lowers the estimate */
+  --color-raise: #ec4647;
+  --color-lower: #257de0;
+
+  --animate-float: float 8s ease-in-out infinite;
+  @keyframes float {
+    0%, 100% { transform: translateY(0) }
+    50% { transform: translateY(-12px) }
+  }
+}
+
+:root {
+  --bg: #f8f7fc;
+  --surface: #ffffff;
+  --surface-2: #f3f0fa;
+  --line: #e7e2f1;
+  --ink: #17121f;
+  --ink-2: #5b536a;
+  --ink-3: #8b8399;
+  color-scheme: light;
+}
+.dark {
+  --bg: #0c0a12;
+  --surface: #15121d;
+  --surface-2: #1d1928;
+  --line: #2b2638;
+  --ink: #f4f1fa;
+  --ink-2: #b7aec6;
+  --ink-3: #847b94;
+  --color-raise: #eb6263;
+  --color-lower: #338ced;
+  color-scheme: dark;
+}
+
+@utility bg-app { background-color: var(--bg); }
+@utility bg-surface { background-color: var(--surface); }
+@utility bg-surface-2 { background-color: var(--surface-2); }
+@utility border-line { border-color: var(--line); }
+@utility text-ink { color: var(--ink); }
+@utility text-ink-2 { color: var(--ink-2); }
+@utility text-ink-3 { color: var(--ink-3); }
+@utility bg-ink { background-color: var(--ink); }
+@utility bg-ink-2 { background-color: var(--ink-2); }
+@utility bg-ink-3 { background-color: var(--ink-3); }
+@utility border-ink-3 { border-color: var(--ink-3); }
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--color-brand-200); color: var(--color-brand-900); }
+  :focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
+  input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"] { -moz-appearance: textfield; }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  box-shadow: 0 1px 2px rgb(23 18 31 / 0.04), 0 12px 32px -12px rgb(23 18 31 / 0.10);
+}
+.dark .card { box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.5); }
+
+.glass {
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  backdrop-filter: saturate(1.6) blur(16px);
+  -webkit-backdrop-filter: saturate(1.6) blur(16px);
+}
+
+.text-gradient {
+  background: linear-gradient(100deg, var(--color-brand-600), #db2777 55%, #0d9488);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.dark .text-gradient { background-image: linear-gradient(100deg, var(--color-brand-300), #f472b6 55%, #2dd4bf); }
+
+.mesh {
+  background:
+    radial-gradient(40% 50% at 15% 20%, rgb(124 58 237 / 0.18), transparent 70%),
+    radial-gradient(35% 45% at 85% 10%, rgb(219 39 119 / 0.14), transparent 70%),
+    radial-gradient(40% 50% at 70% 90%, rgb(13 148 136 / 0.12), transparent 70%);
+}
+.dark .mesh {
+  background:
+    radial-gradient(40% 50% at 15% 20%, rgb(124 58 237 / 0.28), transparent 70%),
+    radial-gradient(35% 45% at 85% 10%, rgb(219 39 119 / 0.16), transparent 70%),
+    radial-gradient(40% 50% at 70% 90%, rgb(13 148 136 / 0.14), transparent 70%);
+}
+.grid-bg {
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(70% 60% at 50% 30%, black, transparent);
+}
+
+@media print {
+  header, footer, .no-print { display: none !important; }
+  body { background: white; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

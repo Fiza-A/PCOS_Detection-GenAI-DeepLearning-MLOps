@@ -2,16 +2,16 @@
 
 ## Purpose and current boundary
 
-MLOPS consumes outputs from the existing GENAI and DEEP_LEARNING components. It does not duplicate their algorithms. The current MLOPS workflow adds local dataset lineage, experiment-run records, content-hash model versions, a configurable quality gate, a guarded registry catalog, structured logs, and per-run summaries.
+MLOPS consumes outputs from the existing GENAI and DLNN components. It does not duplicate their algorithms. The current MLOPS workflow adds local dataset lineage, experiment-run records, content-hash model versions, a configurable quality gate, a guarded registry catalog, structured logs, and per-run summaries.
 
-The first execution is **artifact ingestion only**. It verifies and records the already-completed `REAL_ONLY_BASELINE`; it does not call `GENAI/run_genai.py`, `DEEP_LEARNING/run_dl.py`, `train.py`, or `evaluate.py`. CTGAN and TVAE remain `REVIEW_REQUIRED` and are recorded as unused. No deployment is performed.
+The first execution is **artifact ingestion only**. It verifies and records the already-completed `REAL_ONLY_BASELINE`; it does not call `GENAI/run_genai.py`, `DLNN/run_dl.py`, `train.py`, or `evaluate.py`. CTGAN and TVAE remain `REVIEW_REQUIRED` and are recorded as unused. No deployment is performed.
 
 ## Inspected dependency chain
 
 ```text
 GENAI/data/raw/PCOS_data.csv
   → GENAI saved train/validation/test partitions and split metadata
-  → DEEP_LEARNING fitted preprocessing + 378/81/82 matrices
+  → DLNN fitted preprocessing + 378/81/82 matrices
   → existing Phase 3.3 training checkpoint/history
   → existing Phase 3.4 frozen-model evaluation report
   → MLOPS lineage/tracking/gate/registry artifacts
@@ -35,7 +35,7 @@ Phase 2 keeps the existing artifact-only behavior: the pipeline consumes the fro
 
 ### Quality gate
 
-`configs/mlops.yaml` carries the approved provisional project-level engineering minimums: accuracy `0.75`, precision `0.70`, recall/sensitivity `0.80`, F1 `0.72`, and ROC-AUC `0.85`. These are not clinical standards and are not externally validated medical acceptance criteria. Recall receives particular attention because the project is screening-oriented; precision provides a false-positive safeguard, F1 requires a combined precision/recall floor, accuracy is above the observed majority-class reference, and ROC-AUC requires useful discrimination. Recorded metric values are read from `DEEP_LEARNING/reports/test_evaluation.json`; no metric is invented or rewritten.
+`configs/mlops.yaml` carries the approved provisional project-level engineering minimums: accuracy `0.75`, precision `0.70`, recall/sensitivity `0.80`, F1 `0.72`, and ROC-AUC `0.85`. These are not clinical standards and are not externally validated medical acceptance criteria. Recall receives particular attention because the project is screening-oriented; precision provides a false-positive safeguard, F1 requires a combined precision/recall floor, accuracy is above the observed majority-class reference, and ROC-AUC requires useful discrimination. Recorded metric values are read from `DLNN/reports/test_evaluation.json`; no metric is invented or rewritten.
 
 ### Model lifecycle and deployment readiness
 

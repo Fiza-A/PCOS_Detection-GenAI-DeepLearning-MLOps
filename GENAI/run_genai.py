@@ -24,6 +24,9 @@ import time
 # Path makes working with folders and files easier than using raw strings.
 from pathlib import Path
 
+# pandas reads the raw CSV to report dataset size and class balance.
+import pandas as pd
+
 # __file__ = the location of this Python file.
 # .resolve() gives its absolute path.
 # .parent gives the folder containing this file.
@@ -63,7 +66,7 @@ from quality_gate import assess
 from compare_models import compare
 
 # Import project-level paths and configuration functions.
-from phase2_data import ROOT, RAW, load_config
+from phase2_data import ROOT, RAW, load_config, prepare
 
 # Width controls how wide our terminal headings are.
 # 66 characters gives us a clean-looking terminal display.
@@ -112,6 +115,18 @@ def _score(value: object) -> str:
 
     # If it isn't numeric, display this message.
     return "not available"
+
+# This function formats a duration in seconds for display.
+
+# Example:
+# 75.4 → "1 min 15.4 s"
+def _elapsed(seconds: float) -> str:
+
+    # Split the duration into whole minutes and remaining seconds.
+    minutes, remainder = divmod(float(seconds), 60)
+
+    # Only show minutes when at least one full minute has passed.
+    return f"{int(minutes)} min {remainder:.1f} s" if minutes else f"{remainder:.1f} s"
 
 # This function prints a comparison table between CTGAN and TVAE.
 def _comparison_table(results: dict) -> None:
@@ -359,14 +374,11 @@ def main() -> dict:
     # Build the path to the saved split metadata.
     split_path = ROOT / "GENAI/data/processed/split_metadata.json"
 
-    # Check whether the split metadata file actually exists.
+    # On a fresh checkout the split does not exist yet, so create it now.
+    # prepare() is deterministic (seed 42) and is called again by each
+    # generator, so running it here never changes the partitions.
     if not split_path.is_file():
-
-        # If it doesn't exist, stop execution with an explanation.
-        raise FileNotFoundError(
-            "Partition metadata is missing. "
-            "Run the configured GENAI pipeline setup before execution."
-        )
+        prepare()
 
     # Read the JSON file as text and convert it into a Python dictionary.
     split = json.loads(

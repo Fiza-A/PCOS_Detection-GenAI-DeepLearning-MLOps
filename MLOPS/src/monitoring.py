@@ -10,7 +10,7 @@ from common import ROOT, sha256_file, utc_now, write_json
 
 DEFAULT_PREDICTION_LOG = ROOT / "MLOPS" / "logs" / "predictions" / "predictions.jsonl"
 DEFAULT_REPORT = ROOT / "MLOPS" / "reports" / "monitoring_latest.json"
-CHECKPOINT = ROOT / "DEEP_LEARNING" / "models" / "dl_baseline_best.pt"
+CHECKPOINT = ROOT / "DLNN" / "models" / "dl_baseline_best.pt"
 DEFAULT_REGISTRY = ROOT / "MLOPS" / "model_registry" / "registry.json"
 
 

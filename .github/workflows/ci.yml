@@ -30,17 +30,37 @@ jobs:
         run: python -m pip install --disable-pip-version-check --index-url https://download.pytorch.org/whl/cpu "torch==2.15.0"
         shell: pwsh
 
+      - name: Install agent and website test dependencies
+        run: python -m pip install --disable-pip-version-check fastapi uvicorn httpx PyYAML pytest
+        shell: pwsh
+
+      - name: Run artifact-free AGENTIC_AI and WEBSITE tests
+        run: python -m pytest -q AGENTIC_AI/tests WEBSITE/backend/tests
+        shell: pwsh
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Type-check and build the React website
+        working-directory: WEBSITE/frontend
+        run: |
+          npm ci
+          npm run build
+        shell: pwsh
+
       - name: Report artifact-dependent suites skipped
         run: |
-          Write-Output "::notice::Skipped DEEP_LEARNING/tests/test_model.py::test_02_input_dimension_is_58; it requires the ignored preprocessing_report.json."
-          Write-Output "::notice::Skipped DEEP_LEARNING tests for evaluation, explainability, preprocessing, and training; they require ignored PCOS data, transformed arrays, checkpoint/preprocessor, evaluation, or SHAP artifacts."
-          Write-Output "::notice::Skipped DEEP_LEARNING/dashboard/test_dashboard.py; it requires the ignored checkpoint, preprocessor, and data artifacts."
+          Write-Output "::notice::Skipped DLNN/tests/test_model.py::test_02_input_dimension_is_58; it requires the ignored preprocessing_report.json."
+          Write-Output "::notice::Skipped DLNN tests for evaluation, explainability, preprocessing, and training; they require ignored PCOS data, transformed arrays, checkpoint/preprocessor, evaluation, or SHAP artifacts."
+          Write-Output "::notice::Skipped DLNN/dashboard/test_dashboard.py; it requires the ignored checkpoint, preprocessor, and data artifacts."
           Write-Output "::notice::Skipped all GENAI tests; they require the ignored raw dataset, partitions, generator artifacts, or evaluation reports."
-          Write-Output "::notice::Skipped MLOPS/tests/test_mlops.py; its class setup reads the ignored DEEP_LEARNING/reports/test_evaluation.json artifact."
+          Write-Output "::notice::Skipped MLOPS/tests/test_mlops.py; its class setup reads the ignored DLNN/reports/test_evaluation.json artifact."
           Write-Output "::notice::The full local Deep Learning suite has a known SHAP integrity hash mismatch for test_evaluation.json; artifact-dependent evaluation and SHAP suites are not run in this artifact-free CI job."
         shell: pwsh
 
       - name: Run artifact-independent DLNN architecture tests
         run: |
-          python -m unittest -v DEEP_LEARNING.tests.test_model.PCOSDLNNArchitectureTests.test_01_model_instantiates DEEP_LEARNING.tests.test_model.PCOSDLNNArchitectureTests.test_03_hidden_dimensions_are_128_64_32 DEEP_LEARNING.tests.test_model.PCOSDLNNArchitectureTests.test_04_dropout_rates_are_configured DEEP_LEARNING.tests.test_model.PCOSDLNNArchitectureTests.test_05_output_dimension_is_one DEEP_LEARNING.tests.test_model.PCOSDLNNArchitectureTests.test_06_forward_accepts_batch_by_58_input DEEP_LEARNING.tests.test_model.PCOSDLNNArchitectureTests.test_07_forward_output_shape DEEP_LEARNING.tests.test_model.PCOSDLNNArchitectureTests.test_08_forward_output_is_finite DEEP_LEARNING.tests.test_model.PCOSDLNNArchitectureTests.test_09_bce_with_logits_accepts_output DEEP_LEARNING.tests.test_model.PCOSDLNNArchitectureTests.test_10_sigmoid_probability_conversion_is_bounded DEEP_LEARNING.tests.test_model.PCOSDLNNArchitectureTests.test_11_same_seed_reproduces_initial_parameters DEEP_LEARNING.tests.test_model.PCOSDLNNArchitectureTests.test_12_layer_structure_and_parameter_count DEEP_LEARNING.tests.test_model.PCOSDLNNArchitectureTests.test_config_is_the_single_architecture_source DEEP_LEARNING.tests.test_model.PCOSDLNNArchitectureTests.test_model_rejects_wrong_feature_width
+          python -m unittest -v DLNN.tests.test_model.PCOSDLNNArchitectureTests.test_01_model_instantiates DLNN.tests.test_model.PCOSDLNNArchitectureTests.test_03_hidden_dimensions_are_128_64_32 DLNN.tests.test_model.PCOSDLNNArchitectureTests.test_04_dropout_rates_are_configured DLNN.tests.test_model.PCOSDLNNArchitectureTests.test_05_output_dimension_is_one DLNN.tests.test_model.PCOSDLNNArchitectureTests.test_06_forward_accepts_batch_by_58_input DLNN.tests.test_model.PCOSDLNNArchitectureTests.test_07_forward_output_shape DLNN.tests.test_model.PCOSDLNNArchitectureTests.test_08_forward_output_is_finite DLNN.tests.test_model.PCOSDLNNArchitectureTests.test_09_bce_with_logits_accepts_output DLNN.tests.test_model.PCOSDLNNArchitectureTests.test_10_sigmoid_probability_conversion_is_bounded DLNN.tests.test_model.PCOSDLNNArchitectureTests.test_11_same_seed_reproduces_initial_parameters DLNN.tests.test_model.PCOSDLNNArchitectureTests.test_12_layer_structure_and_parameter_count DLNN.tests.test_model.PCOSDLNNArchitectureTests.test_config_is_the_single_architecture_source DLNN.tests.test_model.PCOSDLNNArchitectureTests.test_model_rejects_wrong_feature_width
         shell: pwsh

@@ -1,0 +1,12 @@
+# Ollama Modelfile for the fine-tuned PCOS agent.
+# 1. Convert the merged model to GGUF (see AGENTIC_AI/README.md) -> lfm3-pcos-Q4_K_M.gguf
+# 2. ollama create pcos-lfm3 -f AGENTIC_AI/finetune/Modelfile
+# 3. Set llm.model: pcos-lfm3 in AGENTIC_AI/configs/agent.yaml (or PCOS_LLM_MODEL=pcos-lfm3)
+#
+# The chat/tool template is read from the GGUF metadata written by llama.cpp's converter,
+# so no TEMPLATE block is needed. If tool calls come back as plain text, copy the TEMPLATE
+# from `ollama show --modelfile hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M` into this file.
+FROM ./outputs/lfm3-pcos-Q4_K_M.gguf
+
+PARAMETER temperature 0.2
+PARAMETER num_ctx 8192
