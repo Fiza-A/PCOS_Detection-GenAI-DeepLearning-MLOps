@@ -13,7 +13,7 @@ const MOOD_LABEL = { idle: "Online", listening: "Listening…", thinking: "Think
 
 export default function ChatWidget() {
   const location = useLocation();
-  const { result, openBooking } = useStore();
+  const { result, openBooking, profile } = useStore();
   const [open, setOpen] = useState(false);
   const [teaser, setTeaser] = useState(false);
   const aria = useAria();
@@ -44,7 +44,9 @@ export default function ChatWidget() {
 
   if (location.pathname === "/assistant") return null;
 
-  const greeting = result
+  const greeting = profile
+    ? `Hi ${profile.preferred_name} 👋 it's ${ARIA_NAME}. I remember your goals, like "${profile.goals[1]?.toLowerCase() ?? "feeling better"}". Ask me anything, or tap the phone to talk.`
+    : result
     ? `Hi, I'm ${ARIA_NAME} 👋 I can see your assessment. Ask me what it means, or tap the phone to talk to me.`
     : `Hi, I'm ${ARIA_NAME} 👋 your PCOS assistant. Ask me anything, tap the phone to talk, or book a doctor.`;
 
@@ -132,7 +134,15 @@ export default function ChatWidget() {
             }}
             className="card max-w-[240px] rounded-2xl rounded-br-md px-4 py-3 text-left text-sm text-ink"
           >
-            <strong>Hi, I'm {ARIA_NAME}!</strong> Want me to explain your result or help you book a doctor?
+            {profile ? (
+              <>
+                <strong>Hi {profile.preferred_name}!</strong> Want to talk about your result or your goals?
+              </>
+            ) : (
+              <>
+                <strong>Hi, I'm {ARIA_NAME}!</strong> Want me to explain your result or help you book a doctor?
+              </>
+            )}
           </motion.button>
         )}
       </AnimatePresence>

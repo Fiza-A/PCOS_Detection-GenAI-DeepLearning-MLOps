@@ -10,6 +10,7 @@ A React front end and FastAPI back end that bring the four modules together for 
 | **Talk to Aria** | Video-call-style page: Aria's animated face, hands-free voice conversation, transcript with inspectable tool calls |
 | **Doctors** | Demo directory of clinicians (fictional) with experience, languages, fees and live availability |
 | **Book** | 3-step booking (clinician → time → details), confirmation and an `.ics` calendar file |
+| **Profile** | Sample user "Diya" (fictional): story, goals, concerns, cycle-length chart, lifestyle, preferences, saved assessment, and "Ask Aria" shortcuts. Signing in personalises Aria. |
 | **Research** | Test metrics with bootstrap CIs, confusion matrix, baselines, leakage ablation, calibration curve, synthetic-data utility |
 | **Floating Aria** | Chat bubble on every page, with call mode and a booking shortcut |
 
@@ -46,6 +47,9 @@ For front-end development with hot reload, run the server and then `npm run dev`
 | POST | `/api/chat` | Aria reply + tool trace + `mode` (`lfm3`/`offline`) + `actions` (e.g. `open_booking`) |
 | GET | `/api/doctors` | Clinicians with free slots for the next 10 days |
 | POST | `/api/appointments` | Book a slot (validated; double booking prevented) |
+| GET | `/api/profiles`, `/api/profiles/{id}` | Sample user profiles |
+| POST | `/api/profiles/{id}/start` | Sign in as a profile: scores its saved assessment and personalises the chat session |
+| POST | `/api/profiles/clear` | Sign out (clears profile and answers from the session) |
 | GET | `/api/model`, `/api/research` | Model card and Phase 3.6 experiment results |
 
 ## Privacy

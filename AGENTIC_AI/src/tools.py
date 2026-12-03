@@ -104,6 +104,8 @@ class AgentSession:
 
     features: dict[str, Any] = field(default_factory=dict)
     history: list[dict[str, Any]] = field(default_factory=list)
+    profile: dict[str, Any] | None = None  # optional user profile that personalises replies (profiles.py)
+    pending: dict[str, Any] | None = None  # the action Aria just offered, run if the user says "yes"
 
 
 def _pct(probability: float) -> str:

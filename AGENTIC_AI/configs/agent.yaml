@@ -5,7 +5,7 @@ llm:
   backend: ollama
   # Base model pulled straight from Hugging Face's GGUF repo via Ollama.
   # After fine-tuning, build the Modelfile in AGENTIC_AI/finetune and set this to: pcos-lfm3
-  model: hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M
+  model: pcos-lfm3
   host: http://127.0.0.1:11434
   # For backend=openai (llama.cpp `llama-server --jinja`, LM Studio, vLLM):
   base_url: http://127.0.0.1:8080/v1

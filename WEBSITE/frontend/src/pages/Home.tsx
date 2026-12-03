@@ -201,6 +201,9 @@ export default function Home() {
               <button type="button" onClick={() => openBooking()} className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-surface-2">
                 <CalendarPlus size={16} /> Book a consultation
               </button>
+              <LinkButton to="/profile" variant="ghost">
+                Try a sample user (Diya) <ArrowRight size={16} />
+              </LinkButton>
             </div>
           </motion.div>
         </div>

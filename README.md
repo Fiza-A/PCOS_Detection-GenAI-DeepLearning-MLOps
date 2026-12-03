@@ -41,10 +41,13 @@ PCOS_Detection-GenAI-DeepLearning-MLOps/
 │
 ├── AGENTIC_AI/              Aria · LFM3 agent, tools, quick mode, clinicians, fine-tuning
 │   ├── src/  configs/  tests/
-│   └── finetune/            SFT dataset builder, LoRA training, tool-calling evaluation, Ollama Modelfile
+│   ├── knowledge/           PCOS guideline knowledge base Aria answers from (pcos_kb.json)
+│   ├── profiles/            fictional sample user Diya (sample_diya.json)
+│   └── finetune/            SFT dataset builder, LoRA training (local + Colab notebooks),
+│                            tool-calling evaluation, report script, Ollama Modelfile
 │
 └── WEBSITE/
-    ├── backend/             FastAPI (server.py) - serves the API and the built site
+    ├── backend/             FastAPI (server.py) - serves the API and the built site; tests/
     └── frontend/            React + TypeScript + Tailwind + Motion
 ```
 
@@ -81,6 +84,7 @@ ollama pull hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M
 - **Result**: probability gauge and a chart of which answers raised or lowered the estimate (integrated gradients on the network).
 - **Talk to Aria**: press *Start talking* for a hands-free spoken conversation. Aria blinks, follows your cursor with her eyes, lip-syncs while speaking, and shows every tool call behind her answers. She is also a chat bubble on every page.
 - **Doctors and booking**: demo directory of six clinicians (gynaecology, endocrinology, fertility, dermatology, nutrition, psychology) with experience, languages, fees and live slots. Booking takes three steps and ends with an add-to-calendar file. The clinicians are fictional and clearly labelled as a demo.
+- **Profile (personalised Aria)**: sign in as **Diya**, a fictional sample user with her own story, goals, concerns, cycle log, lifestyle, preferences and a saved assessment. Aria greets her by name, relates answers to her goals and matches her preferred tone. The profile shapes the conversation only; every number still comes from the model.
 - **Research**: all metrics with confidence intervals, baselines, leakage ablation, calibration and synthetic-data utility.
 
 Voice uses the browser's built-in Web Speech API: free, with no keys. Live listening works in Chrome, Edge and Safari; spoken replies work in every modern browser.
@@ -111,7 +115,7 @@ Details: [DLNN/docs/phase_3_dlnn/PHASE_3_6_ROBUSTNESS.md](DLNN/docs/phase_3_dlnn
 Run each module's suite in its own process (GENAI and MLOPS both have a `quality_gate.py`, so they can't share one interpreter):
 
 ```powershell
-python -m pytest AGENTIC_AI/tests WEBSITE/backend/tests   # 36 artifact-free tests (agent, quick mode, booking, API) - run in CI
+python -m pytest AGENTIC_AI/tests WEBSITE/backend/tests   # 46 artifact-free tests (agent, quick mode, booking, profiles, API) - run in CI
 python -m pytest DLNN/tests                               # 73, need the generated artifacts
 python -m pytest DLNN/dashboard/test_dashboard.py         # 6
 python -m pytest GENAI/tests                              # 12
@@ -119,7 +123,7 @@ python -m pytest MLOPS/tests                              # 14
 cd WEBSITE/frontend; npm run build                        # strict TypeScript + production build - run in CI
 ```
 
-After a full `run_pipeline.py`, all 141 tests pass.
+After a full `run_pipeline.py`, all 146 tests pass.
 
 ## Responsible use
 

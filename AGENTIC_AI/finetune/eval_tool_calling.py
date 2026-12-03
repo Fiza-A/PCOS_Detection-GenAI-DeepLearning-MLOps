@@ -24,6 +24,7 @@ from typing import Any
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "src"))
 
+from agent import CONTEXT_ACK  # noqa: E402
 from llm_backends import BackendError, build_backend  # noqa: E402
 from tools import TOOL_NAMES, TOOL_SCHEMAS  # noqa: E402
 
@@ -50,7 +51,7 @@ def cases(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     for row in rows:
         messages = row["messages"]
         for i, m in enumerate(messages):
-            if m["role"] == "assistant":
+            if m["role"] == "assistant" and m.get("content") != CONTEXT_ACK:  # skip the app-context acknowledgement
                 expected = m["tool_calls"][0] if m.get("tool_calls") else None
                 out.append({"context": messages[:i], "expected": expected, "category": row["category"]})
                 break

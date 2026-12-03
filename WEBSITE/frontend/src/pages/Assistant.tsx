@@ -1,6 +1,8 @@
 import clsx from "clsx";
 import { CalendarPlus, Mic, MicOff, Phone, PhoneOff, RefreshCw, Sparkles, Terminal, Volume2, VolumeX } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useRef } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { pct } from "../lib/api";
 import { ARIA_NAME, useAria } from "../lib/aria";
 import { useStore } from "../lib/store";
@@ -12,14 +14,28 @@ import { Card, LinkButton, StatusPill } from "../components/ui";
 const MOOD_TEXT = { idle: "Here to help", listening: "Listening…", thinking: "Thinking…", speaking: "Speaking…" } as const;
 
 export default function Assistant() {
-  const { health, refreshHealth, result, openBooking, messages } = useStore();
+  const { health, refreshHealth, result, openBooking, messages, profile } = useStore();
   const aria = useAria();
+  // Questions sent from other pages (e.g. the profile's "Ask Aria" shortcuts) are asked once on arrival.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const asked = useRef(false);
+  useEffect(() => {
+    const q = (location.state as { ask?: string } | null)?.ask;
+    if (q && !asked.current) {
+      asked.current = true;
+      aria.send(q);
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location, navigate, aria]);
   const a = health?.assistant;
   const llmOnline = Boolean(a?.reachable && a.model_present !== false);
   const lastReply = [...messages].reverse().find((m) => m.role === "assistant" && !m.error)?.text;
   const caption = aria.voice.state === "listening" ? aria.voice.interim || "I'm listening…" : aria.voice.state === "speaking" ? lastReply : null;
 
-  const greeting = result
+  const greeting = profile && result
+    ? `Hi ${profile.preferred_name}! It's ${ARIA_NAME}. I have your profile and your assessment from ${new Date(profile.assessment_date + "T00:00:00").toLocaleDateString(undefined, { day: "numeric", month: "long" })} (${pct(result.probability)}). Ask me what it means for your goals, try a what-if, or press "Start talking".`
+    : result
     ? `Hi, I'm ${ARIA_NAME}! I can see your assessment (${pct(result.probability)}). Ask me what it means, try a what-if, or press "Start talking" and just speak to me.`
     : `Hi, I'm ${ARIA_NAME}, your PCOS assistant. Ask me anything, press "Start talking" to have a conversation, or book a doctor.`;
 

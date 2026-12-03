@@ -40,6 +40,21 @@ class OfflineServerTests(unittest.TestCase):
             self.assertIsNone(catalog["schema"])
             self.assertEqual(self.client.post("/api/predict", json={"features": {"bmi": 25}}).status_code, 503)
 
+    def test_sample_profile_endpoints(self) -> None:
+        listed = self.client.get("/api/profiles").json()
+        self.assertIn("sample-diya", [p["id"] for p in listed])
+        self.assertEqual(self.client.get("/api/profiles/sample-diya").json()["preferred_name"], "Diya")
+        self.assertEqual(self.client.get("/api/profiles/nobody").status_code, 404)
+        started = self.client.post("/api/profiles/sample-diya/start", json={})
+        if server.service.available:
+            body = started.json()
+            sid = body["result"]["session_id"]
+            self.assertEqual(server._sessions[sid].profile["id"], "sample-diya")
+            self.assertTrue(self.client.post("/api/profiles/clear", json={"session_id": sid}).json()["ok"])
+            self.assertIsNone(server._sessions[sid].profile)
+        else:
+            self.assertEqual(started.status_code, 503)
+
     def test_model_card_always_responds(self) -> None:
         card = self.client.get("/api/model").json()
         self.assertEqual(card["parameters"], 18305)

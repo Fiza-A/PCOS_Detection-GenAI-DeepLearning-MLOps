@@ -149,12 +149,31 @@ class OllamaBackend:
                 out.append({"role": m["role"], "content": m["content"]})
         return out
 
-    def chat(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> Reply:
-        data = _http_json(f"{self.host}/api/chat", {
+    # On a laptop CPU LFM3 writes ~13 tokens/s, so reply length is most of the wait.
+    # 170 tokens is ~125 words: room for a full answer, a hard stop for rambling.
+    MAX_TOKENS = 170
+    KEEP_ALIVE = "4h"  # keep the model (and its cached prompt) loaded; reloading costs ~25 s
+
+    def _payload(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]], max_tokens: int) -> dict[str, Any]:
+        return {
             "model": self.model, "messages": self._convert(messages), "tools": tools, "stream": False,
             "think": False,  # LFM3 reasons in <think> by default; off = faster, matches fine-tuning
-            "options": {"temperature": self.temperature},
-        }, self.timeout)
+            "keep_alive": self.KEEP_ALIVE,
+            "options": {"temperature": self.temperature, "num_predict": max_tokens, "num_ctx": 8192},
+        }
+
+    def warm_up(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> None:
+        """Load the model and cache the fixed prompt prefix (system + tools) before the first user."""
+        _http_json(f"{self.host}/api/chat", self._payload(messages, tools, max_tokens=1), self.timeout)
+
+    def chat(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> Reply:
+        data = _http_json(f"{self.host}/api/chat", self._payload(messages, tools, self.MAX_TOKENS), self.timeout)
+        if data.get("done_reason") == "length":  # hit the cap: end on the last complete sentence
+            message = data.get("message") or {}
+            text = message.get("content", "") or ""
+            cut = max(text.rfind(". "), text.rfind("! "), text.rfind("? "), text.rfind(".\n"))
+            if cut > len(text) // 3 and not message.get("tool_calls") and "<tool_call>" not in text:
+                message["content"] = text[: cut + 1]
         message = data.get("message") or {}
         calls = []
         for c in message.get("tool_calls") or []:

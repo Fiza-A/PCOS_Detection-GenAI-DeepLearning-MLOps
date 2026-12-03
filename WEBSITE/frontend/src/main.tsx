@@ -10,6 +10,7 @@ import Assess from "./pages/Assess";
 import Assistant from "./pages/Assistant";
 import Doctors from "./pages/Doctors";
 import Home from "./pages/Home";
+import Profile from "./pages/Profile";
 import Research from "./pages/Research";
 import Result from "./pages/Result";
 
@@ -34,6 +35,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="result" element={<Result />} />
             <Route path="assistant" element={<Assistant />} />
             <Route path="doctors" element={<Doctors />} />
+            <Route path="profile" element={<Profile />} />
             <Route path="research" element={<Research />} />
             <Route path="about" element={<About />} />
             <Route path="*" element={<NotFound />} />
