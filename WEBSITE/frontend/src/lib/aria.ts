@@ -8,7 +8,7 @@ export const ARIA_NAME = "Aria";
 
 /** Chat + voice conversation with Aria. Call mode = hands-free: listen -> answer aloud -> listen again. */
 export function useAria() {
-  const { sessionId, setSessionId, messages, setMessages, refreshHealth, result } = useStore();
+  const { sessionId, setSessionId, messages, setMessages, refreshHealth, result, profile } = useStore();
   const [busy, setBusy] = useState(false);
   const [callActive, setCallActive] = useState(false);
   const [speakReplies, setSpeakReplies] = useState(false);
@@ -54,11 +54,12 @@ export function useAria() {
   const startCall = useCallback(() => {
     setCallActive(true);
     callRef.current = true;
+    const hello = profile ? `Hi ${profile.preferred_name}, it's ${ARIA_NAME}. Good to hear from you again.` : `Hi, I'm ${ARIA_NAME}.`;
     const greeting = result
-      ? `Hi, I'm ${ARIA_NAME}. I've got your assessment here. What would you like to know about it?`
-      : `Hi, I'm ${ARIA_NAME}. How can I help you today?`;
+      ? `${hello} I've got your assessment here. What would you like to know about it?`
+      : `${hello} How can I help you today?`;
     voice.speak(greeting, () => callRef.current && voice.listen());
-  }, [voice, result]);
+  }, [voice, result, profile]);
 
   const endCall = useCallback(() => {
     setCallActive(false);

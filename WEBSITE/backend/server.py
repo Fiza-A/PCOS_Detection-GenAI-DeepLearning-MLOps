@@ -29,6 +29,7 @@ from pydantic import BaseModel, Field  # noqa: E402
 
 from agent import AgentSession, BackendError, PCOSAgent  # noqa: E402
 from feature_catalog import public_catalog  # noqa: E402
+from profiles import get_profile, list_profiles  # noqa: E402
 from service import ModelUnavailable, PCOSService  # noqa: E402
 
 FRONTEND_DIST = Path(__file__).resolve().parents[1] / "frontend" / "dist"
@@ -44,6 +45,12 @@ npm run build</pre><p>then reload this page. API docs: <a href="/api/docs">/api/
 service = PCOSService()
 agent = PCOSAgent(service)
 app = FastAPI(title="OvaSense", version="1.0.0", docs_url="/api/docs", redoc_url=None)
+
+
+@app.on_event("startup")
+def _warm_up_llm() -> None:
+    # Load LFM3 and cache its fixed prompt in the background, so the first chat isn't slow.
+    threading.Thread(target=agent.warm_up, name="llm-warm-up", daemon=True).start()
 
 _sessions: "OrderedDict[str, AgentSession]" = OrderedDict()
 _sessions_lock = threading.Lock()
@@ -92,6 +99,10 @@ class AppointmentRequest(BaseModel):
 
 class ChatRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=2000)
+    session_id: str | None = None
+
+
+class SessionRequest(BaseModel):
     session_id: str | None = None
 
 
@@ -144,6 +155,40 @@ def chat(request: ChatRequest) -> dict[str, Any]:
     except BackendError as exc:
         raise HTTPException(503, f"The LFM3 assistant is offline. {exc}") from exc
     return {**response, "session_id": session_id, "has_assessment": bool(session.features)}
+
+
+@app.get("/api/profiles")
+def profiles() -> list[dict[str, Any]]:
+    return list_profiles()
+
+
+@app.get("/api/profiles/{profile_id}")
+def profile(profile_id: str) -> dict[str, Any]:
+    data = get_profile(profile_id)
+    if data is None:
+        raise HTTPException(404, "Unknown profile.")
+    return data
+
+
+@app.post("/api/profiles/{profile_id}/start")
+def start_profile(profile_id: str, request: SessionRequest) -> dict[str, Any]:
+    """Sign in as a (sample) profile: score its saved assessment and personalise the chat session."""
+    data = get_profile(profile_id)
+    if data is None:
+        raise HTTPException(404, "Unknown profile.")
+    result = predict(PredictRequest(features=data["assessment"], session_id=request.session_id))
+    _, session = _session(result["session_id"])
+    session.profile = data
+    return {"profile": data, "result": result}
+
+
+@app.post("/api/profiles/clear")
+def clear_profile(request: SessionRequest) -> dict[str, Any]:
+    if request.session_id and request.session_id in _sessions:
+        session = _sessions[request.session_id]
+        session.profile, session.features = None, {}
+        session.history.clear()
+    return {"ok": True}
 
 
 @app.get("/api/doctors")

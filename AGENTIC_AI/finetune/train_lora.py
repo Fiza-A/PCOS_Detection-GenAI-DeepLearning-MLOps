@@ -38,7 +38,7 @@ def to_prompt_completion(rows: list[dict[str, Any]], tokenizer: Any) -> tuple[li
     for row in rows:
         messages = TransformersBackend.to_template_messages(row["messages"])
         for i, message in enumerate(messages):
-            if message["role"] != "assistant":
+            if message["role"] != "assistant" or (i <= 2 and message.get("content") == "Understood."):  # skip app-context ack
                 continue
             # enable_thinking=False: train the same no-reasoning mode the agent uses at inference.
             prompt = tokenizer.apply_chat_template(messages[:i], tools=row["tools"], add_generation_prompt=True,
@@ -83,13 +83,13 @@ def main() -> None:
         eval_pairs, skipped_eval = to_prompt_completion(load_jsonl(Path(args.eval)), tokenizer)
         print(f"train pairs: {len(train_pairs)} (skipped {skipped_train}) | eval pairs: {len(eval_pairs)} (skipped {skipped_eval})")
 
-        model = AutoModelForCausalLM.from_pretrained(args.base_model, torch_dtype=dtype, trust_remote_code=True)
+        model = AutoModelForCausalLM.from_pretrained(args.base_model, dtype=dtype, trust_remote_code=True)
         config = SFTConfig(
             output_dir=args.output,
             num_train_epochs=args.epochs,
             learning_rate=args.lr,
             lr_scheduler_type="cosine",
-            warmup_ratio=0.05,
+            warmup_steps=0.05,  # transformers 5: a float < 1 is a ratio of total steps
             per_device_train_batch_size=args.batch_size,
             per_device_eval_batch_size=args.batch_size,
             gradient_accumulation_steps=args.grad_accum,
@@ -122,7 +122,7 @@ def main() -> None:
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
 
-    base = AutoModelForCausalLM.from_pretrained(args.base_model, torch_dtype=dtype, trust_remote_code=True)
+    base = AutoModelForCausalLM.from_pretrained(args.base_model, dtype=dtype, trust_remote_code=True)
     merged = PeftModel.from_pretrained(base, args.output).merge_and_unload()
     merged.save_pretrained(args.merged_output, safe_serialization=True)
     tokenizer.save_pretrained(args.merged_output)

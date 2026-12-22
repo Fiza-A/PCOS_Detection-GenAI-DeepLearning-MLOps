@@ -1,0 +1,84 @@
+{
+  "id": "sample-diya",
+  "sample": true,
+  "name": "Diya Thomas",
+  "preferred_name": "Diya",
+  "pronouns": "she/her",
+  "age": 24,
+  "city": "Kochi, Kerala",
+  "occupation": "MSc Biotechnology student",
+  "languages": ["English", "Malayalam"],
+  "about": "Diya has had irregular periods for about a year, plus jawline acne and some weight gain since starting her master's. She wants to understand her screening result before she sees a doctor.",
+  "goals": [
+    "Understand the screening result",
+    "Get cycles more regular",
+    "Lose 4-5 kg in a healthy, sustainable way",
+    "See a gynaecologist in the next few weeks"
+  ],
+  "concerns": [
+    "Irregular periods (cycles of 45-55 days)",
+    "Acne along the jawline",
+    "About 6 kg of weight gain in the past year",
+    "Worried about fertility in the future"
+  ],
+  "lifestyle": {
+    "exercise": "Walks 2-3 times a week; no regular workout",
+    "diet": "Vegetarian; mostly hostel food; fast food about twice a week",
+    "sleep": "About 6 hours; late nights before exams",
+    "stress": "High during exam season"
+  },
+  "medical": {
+    "diagnoses": "None so far",
+    "medications": "None",
+    "allergies": "None known",
+    "family_history": "Mother has type 2 diabetes"
+  },
+  "preferences": {
+    "tone": "Warm and encouraging, simple words, no medical jargon",
+    "reply_length": "Short: 2-4 sentences",
+    "voice": "Likes talking out loud with Aria",
+    "doctor": "A female gynaecologist, video consultation, evenings after 5 pm"
+  },
+  "cycle_log": [
+    {"start": "2026-06-11", "length_days": 51},
+    {"start": "2026-08-01", "length_days": 53},
+    {"start": "2026-09-23", "length_days": 47},
+    {"start": "2026-11-09", "length_days": null}
+  ],
+  "assessment_date": "2026-11-28",
+  "assessment": {
+    " Age (yrs)": "24",
+    "Weight (Kg)": "68",
+    "Height(Cm) ": "158",
+    "BMI": "27.24",
+    "Blood Group": "15",
+    "Pulse rate(bpm) ": "78",
+    "RR (breaths/min)": "18",
+    "Hb(g/dl)": "11.6",
+    "Cycle(R/I)": "4",
+    "Cycle length(days)": "5",
+    "Marraige Status (Yrs)": "0",
+    "Pregnant(Y/N)": "0",
+    "No. of abortions": "0",
+    "Weight gain(Y/N)": "1",
+    "hair growth(Y/N)": "0",
+    "Skin darkening (Y/N)": "0",
+    "Hair loss(Y/N)": "1",
+    "Pimples(Y/N)": "1",
+    "Fast food (Y/N)": "1",
+    "Reg.Exercise(Y/N)": "0",
+    "Hip(inch)": "40",
+    "Waist(inch)": "34",
+    "Waist:Hip Ratio": "0.85",
+    "BP _Systolic (mmHg)": "118",
+    "BP _Diastolic (mmHg)": "78",
+    "FSH(mIU/mL)": "5.1",
+    "LH(mIU/mL)": "9.8",
+    "FSH/LH": "0.52",
+    "TSH (mIU/L)": "2.4",
+    "AMH(ng/mL)": "6.8",
+    "PRL(ng/mL)": "18",
+    "Vit D3 (ng/mL)": "19",
+    "RBS(mg/dl)": "96"
+  }
+}

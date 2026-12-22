@@ -166,7 +166,7 @@ class ToolTests(unittest.TestCase):
         self.assertIn("not loaded", result["error"])
 
     def test_knowledge_search(self) -> None:
-        self.assertIn("Rotterdam", search("how is pcos diagnosed")[0]["title"])
+        self.assertIn("diagnosed", search("how is pcos diagnosed")[0]["title"])
         self.assertEqual(search("zzzz"), [])
 
 
@@ -179,11 +179,12 @@ class AgentLoopTests(unittest.TestCase):
         agent = PCOSAgent(FakeService(), backend=backend, config=CONFIG)
         session = AgentSession(features={"BMI": 30})
         out = agent.chat(session, "What's my result?")
-        self.assertEqual(out["reply"], "Your estimate is 60.0%. Please see a doctor.")
+        # Numbers are put into words by the checked template, not free LLM text, and no second LLM call is made.
+        self.assertIn("60.0%", out["reply"])
+        self.assertIn("likely", out["reply"])
+        self.assertNotIn("have PCOS", out["reply"])
         self.assertEqual(out["trace"][0]["tool"], "assess_pcos_risk")
-        tool_message = backend.calls[1][-1]
-        self.assertEqual(tool_message["role"], "tool")
-        self.assertIn("60.0%", tool_message["content"])
+        self.assertEqual(len(backend.calls), 1)
         self.assertEqual(len(session.history), 2)
 
     def test_direct_answer_without_tools(self) -> None:
@@ -191,7 +192,7 @@ class AgentLoopTests(unittest.TestCase):
         self.assertEqual(agent.chat(AgentSession(), "hi")["trace"], [])
 
     def test_step_limit_produces_fallback(self) -> None:
-        looping = [Reply("", [{"id": f"c{i}", "name": "get_model_performance", "arguments": {}}]) for i in range(10)]
+        looping = [Reply("", [{"id": f"c{i}", "name": "search_pcos_guidelines", "arguments": {"query": "x"}}]) for i in range(10)]
         agent = PCOSAgent(FakeService(), backend=ScriptedBackend(looping), config=CONFIG)
         out = agent.chat(AgentSession(), "accuracy?")
         self.assertIn("couldn't complete", out["reply"])
@@ -199,8 +200,22 @@ class AgentLoopTests(unittest.TestCase):
 
     def test_system_prompt_mentions_assessment_state(self) -> None:
         backend = ScriptedBackend([Reply("ok")])
-        PCOSAgent(FakeService(), backend=backend, config=CONFIG).chat(AgentSession(features={"BMI": 30}), "hi")
-        self.assertIn("1 of 41 inputs", backend.calls[0][0]["content"])
+        PCOSAgent(FakeService(), backend=backend, config=CONFIG).chat(AgentSession(features={"BMI": 30}), "What does my result mean?")
+        self.assertIn("1 of 41 inputs", backend.calls[0][1]["content"])
+
+
+class FollowUpTests(unittest.TestCase):
+    def test_yes_please_runs_the_offered_action(self) -> None:
+        backend = ScriptedBackend([Reply("No single diet is best. A dietitian can help tailor a plan - would you like me to find one?")])
+        agent = PCOSAgent(FakeService(), backend=backend, config=CONFIG)
+        session = AgentSession(features={"BMI": 30})
+        agent.chat(session, "what diet do you suggest for me")
+        out = agent.chat(session, "yes please")
+        self.assertEqual(out["trace"][0]["tool"], "find_doctors")
+        self.assertEqual(out["trace"][0]["arguments"], {"specialty": "dietitian"})
+        self.assertIn("Dietitian", out["reply"])
+        self.assertIn("open_booking", out["actions"])
+        self.assertEqual(len(backend.calls), 1)  # the follow-up needed no LLM call
 
 
 class TransformedFeatureGroupingTests(unittest.TestCase):

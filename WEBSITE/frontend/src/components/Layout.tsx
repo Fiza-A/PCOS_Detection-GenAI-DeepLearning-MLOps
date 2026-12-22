@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { CalendarPlus, Menu, Moon, Sun, X } from "lucide-react";
+import { CalendarPlus, Menu, Moon, Sun, UserRound, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
@@ -12,6 +12,7 @@ const NAV = [
   { to: "/assess", label: "Assessment" },
   { to: "/assistant", label: "Talk to Aria" },
   { to: "/doctors", label: "Doctors" },
+  { to: "/profile", label: "Profile" },
   { to: "/research", label: "Research" },
   { to: "/about", label: "About" },
 ];
@@ -57,7 +58,7 @@ function ThemeToggle() {
 export default function Layout() {
   const [open, setOpen] = useState(false);
   const location = useLocation();
-  const { openBooking } = useStore();
+  const { openBooking, profile } = useStore();
 
   useEffect(() => {
     setOpen(false);
@@ -98,6 +99,22 @@ export default function Layout() {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2 md:ml-2">
+            <Link
+              to="/profile"
+              title={profile ? `Signed in as ${profile.name} (sample)` : "Try a sample profile"}
+              className="flex items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-3 text-sm font-semibold text-ink-2 transition hover:text-ink"
+            >
+              {profile ? (
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-rose-400 via-fuchsia-500 to-brand-600 text-xs font-extrabold text-white">
+                  {profile.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
+                </span>
+              ) : (
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-surface-2 text-ink-3">
+                  <UserRound size={16} />
+                </span>
+              )}
+              <span className="hidden lg:inline">{profile ? profile.preferred_name : "Sign in"}</span>
+            </Link>
             <button
               type="button"
               onClick={() => openBooking()}

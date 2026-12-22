@@ -117,6 +117,27 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
+export type Profile = {
+  id: string;
+  sample: boolean;
+  name: string;
+  preferred_name: string;
+  pronouns: string;
+  age: number;
+  city: string;
+  occupation: string;
+  languages: string[];
+  about: string;
+  goals: string[];
+  concerns: string[];
+  lifestyle: Record<string, string>;
+  medical: Record<string, string>;
+  preferences: Record<string, string>;
+  cycle_log: { start: string; length_days: number | null }[];
+  assessment_date: string;
+  assessment: Record<string, string>;
+};
+
 export const api = {
   health: () => request<Health>("/api/health"),
   catalog: () => request<Catalog>("/api/catalog"),
@@ -129,6 +150,16 @@ export const api = {
     request<Booking>("/api/appointments", { method: "POST", body: JSON.stringify(body) }),
   chat: (message: string, session_id: string | null) =>
     request<ChatResponse>("/api/chat", { method: "POST", body: JSON.stringify({ message, session_id }) }),
+  profile: (id: string) => request<Profile>(`/api/profiles/${encodeURIComponent(id)}`),
+  startProfile: (id: string, session_id: string | null) =>
+    request<{ profile: Profile; result: PredictResult }>(`/api/profiles/${encodeURIComponent(id)}/start`, {
+      method: "POST",
+      body: JSON.stringify({ session_id }),
+    }),
+  clearProfile: (session_id: string | null) =>
+    request<{ ok: boolean }>("/api/profiles/clear", { method: "POST", body: JSON.stringify({ session_id }) }),
 };
+
+export const SAMPLE_PROFILE_ID = "sample-diya";
 
 export const pct = (p: number, digits = 1) => `${(p * 100).toFixed(digits)}%`;

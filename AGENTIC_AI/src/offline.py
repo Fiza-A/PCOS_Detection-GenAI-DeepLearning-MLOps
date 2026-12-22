@@ -13,7 +13,7 @@ from typing import Any
 from feature_catalog import resolve
 from responses import (
     ASSISTANT_NAME, MEDICATION_REPLY, NO_ASSESSMENT_REPLY, OFF_TOPIC_REPLY, URGENT_REPLY,
-    answer_doctors, answer_knowledge, answer_measure, answer_performance, answer_result, answer_what_if, answer_why,
+    answer_doctors, answer_greeting, answer_knowledge, answer_measure, answer_performance, answer_result, answer_what_if, answer_why,
 )
 from tools import AgentSession, ToolExecutor
 
@@ -64,6 +64,7 @@ class OfflineResponder:
     def reply(self, session: AgentSession, message: str) -> dict[str, Any]:
         text = message.lower().strip()
         rng = random.Random(len(session.history) + len(text))
+        name = (session.profile or {}).get("preferred_name")
         trace: list[dict[str, Any]] = []
         actions: list[str] = []
 
@@ -81,26 +82,25 @@ class OfflineResponder:
             actions.append("open_booking")
         elif (changes := _what_if_changes(text, session)) and re.search(r"\b(what if|if i|if my|would|lose|could|suppose|imagine)\b", text):
             result = self._run(trace, session, "assess_pcos_risk", {"changes": changes})
-            answer = result["error"] if "error" in result else answer_what_if(result, rng)
+            answer = result["error"] if "error" in result else answer_what_if(result, rng, name)
         elif WHY.search(text) and (session.features or "my" in text):
             result = self._run(trace, session, "explain_assessment", {})
-            answer = NO_ASSESSMENT_REPLY if "error" in result else answer_why(result, rng)
+            answer = NO_ASSESSMENT_REPLY if "error" in result else answer_why(result, rng, name)
         elif PERFORMANCE.search(text):
             answer = answer_performance(self._run(trace, session, "get_model_performance", {}))
         elif RESULT.search(text) and ("my" in text or " i " in f" {text} " or session.features):
             result = self._run(trace, session, "assess_pcos_risk", {})
-            answer = NO_ASSESSMENT_REPLY if "error" in result else answer_result(result, rng)
+            answer = NO_ASSESSMENT_REPLY if "error" in result else answer_result(result, rng, name)
             if "error" not in result:
                 actions.append("open_booking")
         elif (m := WHAT_IS.search(text)) and resolve(m.group(2).strip(" ?.")) is not None:
             answer = answer_measure(self._run(trace, session, "describe_measurement", {"name": m.group(2).strip(" ?.")}))
         elif GREETING.search(text):
-            answer = (f"Hi, I'm {ASSISTANT_NAME}! I can explain your PCOS assessment, try what-if changes, answer general "
-                      "PCOS questions, or help you book a doctor. What would you like to know?")
+            answer = answer_greeting(name, rng)
         else:
             result = self._run(trace, session, "search_pcos_guidelines", {"query": text})
             if result.get("results"):
-                answer = answer_knowledge(result)
+                answer = answer_knowledge(result, name, rng)
             elif THANKS.search(text):
                 trace.clear()
                 answer = "You're welcome! Is there anything else you'd like to know?"

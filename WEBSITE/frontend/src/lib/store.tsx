@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { api, type Catalog, type Health, type PredictResult } from "./api";
+import { api, type Catalog, type Health, type PredictResult, type Profile } from "./api";
 
 // Per-tab state. sessionStorage only: answers are health data, so they are not kept after the tab closes.
 const read = <T,>(key: string, fallback: T): T => {
@@ -37,6 +37,10 @@ type Store = {
   booking: { open: boolean; doctorId: string | null };
   openBooking: (doctorId?: string | null) => void;
   closeBooking: () => void;
+  profile: Profile | null;
+  profileBusy: boolean;
+  signInSample: (id: string) => Promise<void>;
+  signOut: () => Promise<void>;
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -57,6 +61,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [sessionId, setSessionIdState] = useState<string | null>(() => read("pcos.session", null));
   const [messages, setMessagesState] = useState<ChatMessage[]>(() => read("pcos.chat", []));
   const [booking, setBooking] = useState<{ open: boolean; doctorId: string | null }>({ open: false, doctorId: null });
+  const [profile, setProfileState] = useState<Profile | null>(() => read("pcos.profile", null));
+  const [profileBusy, setProfileBusy] = useState(false);
 
   const refreshHealth = useCallback(() => {
     api.health().then(setHealth).catch(() => setHealth(null));
@@ -70,6 +76,39 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => write("pcos.values", values), [values]);
   useEffect(() => write("pcos.manual", manual), [manual]);
   useEffect(() => write("pcos.chat", messages), [messages]);
+  useEffect(() => write("pcos.profile", profile), [profile]);
+
+  // "Sign in" as a sample user: the server scores their saved assessment and personalises the chat session.
+  const signInSample = useCallback(async (id: string) => {
+    setProfileBusy(true);
+    try {
+      const { profile: p, result: r } = await api.startProfile(id, sessionId);
+      setValues(p.assessment);
+      setManual([]);
+      setResultState(r);
+      write("pcos.result", r);
+      setSessionIdState(r.session_id);
+      write("pcos.session", r.session_id);
+      setMessagesState([]);
+      setProfileState(p);
+    } finally {
+      setProfileBusy(false);
+    }
+  }, [sessionId]);
+
+  const signOut = useCallback(async () => {
+    try {
+      await api.clearProfile(sessionId);
+    } catch {
+      /* server may have restarted; clearing locally is enough */
+    }
+    setProfileState(null);
+    setValues({});
+    setManual([]);
+    setResultState(null);
+    write("pcos.result", null);
+    setMessagesState([]);
+  }, [sessionId]);
 
   const setValue = useCallback((column: string, value: string) => {
     setManual((m) => {
@@ -101,7 +140,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     booking,
     openBooking: (doctorId = null) => setBooking({ open: true, doctorId }),
     closeBooking: () => setBooking((b) => ({ ...b, open: false })),
-  }), [catalog, catalogError, health, refreshHealth, values, setValue, result, sessionId, messages, booking]);
+    profile, profileBusy, signInSample, signOut,
+  }), [catalog, catalogError, health, refreshHealth, values, setValue, result, sessionId, messages, booking, profile, profileBusy, signInSample, signOut]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -97,7 +97,7 @@ It picks the mode itself:
 | Mode | Where | Data | Time |
 |---|---|---|---|
 | `smoke` | any CPU | 8 examples | about 30–60 min (pipeline check only) |
-| `local` | laptop CPU | 160 examples balanced across all 11 conversation types | several hours; can be stopped and resumed |
+| `local` | laptop CPU | 180 examples balanced across all conversation types | about 8 h plugged in; can be stopped and resumed |
 | `full` | NVIDIA GPU / Colab | all 4,146 examples × 2 epochs | about 1 h on a T4 |
 
 ### Scripts (Colab or any ≥12 GB GPU)
@@ -117,7 +117,7 @@ as the agentic-AI result.
 ### Package for Ollama
 
 ```bash
-git clone https://github.com/ggml-org/llama.cpp && pip install -r llama.cpp/requirements.txt
+git -c core.longpaths=true clone https://github.com/ggml-org/llama.cpp && pip install -r llama.cpp/requirements.txt
 python llama.cpp/convert_hf_to_gguf.py AGENTIC_AI/finetune/outputs/lfm3-pcos-merged \
        --outfile AGENTIC_AI/finetune/outputs/lfm3-pcos-f16.gguf --outtype f16
 llama.cpp/build/bin/llama-quantize AGENTIC_AI/finetune/outputs/lfm3-pcos-f16.gguf \
@@ -127,6 +127,10 @@ $env:PCOS_LLM_MODEL = "pcos-lfm3"; python WEBSITE/backend/server.py
 ```
 
 Use a recent llama.cpp build: LFM3 support is new, and older converters reject the architecture.
+
+## Personalisation (user profiles)
+
+`profiles/sample_diya.json` is a fictional sample user. `src/profiles.py` turns a profile into a short block appended to the system prompt: name, goals, concerns, lifestyle, cycle log and reply preferences, plus guardrails. The profile is not a model input, so Aria must never say a profile detail changed the probability, and must call the result a screening estimate. Quick mode greets the user by name as well. Add more users by dropping another JSON file into `profiles/`.
 
 ## Safety design
 

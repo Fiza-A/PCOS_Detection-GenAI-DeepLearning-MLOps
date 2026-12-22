@@ -118,10 +118,31 @@ def public_profile(doctor: dict[str, Any], with_slots: bool = True) -> dict[str,
     return profile
 
 
+SPECIALTY_SYNONYMS = {
+    "gynaecologist": ("gyn", "gynae", "gyne", "obgyn", "ob-gyn", "women's doctor", "lady doctor"),
+    "endocrinologist": ("endocrin", "hormone", "thyroid", "diabetes", "insulin"),
+    "fertility": ("ivf", "conceive", "pregnan", "infertil"),
+    "dermatologist": ("derma", "skin", "acne", "hair"),
+    "dietitian": ("dietician", "nutrition", "diet", "food", "weight"),
+    "psychologist": ("psych", "therap", "counsel", "mental", "mood", "stress", "anxiety"),
+}
+
+
+def canonical_specialty(text: str | None) -> str | None:
+    """Map free text ("gynecologist", "nutritionist", "someone for my skin") to a directory specialty."""
+    if not text:
+        return None
+    t = text.lower()
+    for canonical, hints in SPECIALTY_SYNONYMS.items():
+        if canonical[:5] in t or any(h in t for h in hints):
+            return canonical
+    return None
+
+
 def directory(specialty: str | None = None) -> list[dict[str, Any]]:
     items = [public_profile(c, with_slots=False) for c in CLINICIANS]
     if specialty:
-        wanted = specialty.lower()
+        wanted = canonical_specialty(specialty) or specialty.lower()
         items = [d for d in items if wanted in d["specialty"].lower() or wanted in d["focus"].lower()] or items
     return items
 
